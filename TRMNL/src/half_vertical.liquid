@@ -1,5 +1,1 @@
-{% assign limit = 8 %}
-{% if small_portrait %}{% assign limit = 9 %}{% endif %}
-{% if large_device %}{% assign limit = 10 %}{% endif %}
-{% if large_portrait %}{% assign limit = 14 %}{% endif %}
-{% render "arc_compact", wordmark: arc_wordmark, info: info, sprites: arc_icons, limit: limit, narrow_rows: small_portrait %}
+{% render "arc_compact", wordmark: arc_wordmark, info: info, sprites: arc_icons, landscape_limit: 8, portrait_limit: 9, large_limit: 10, large_portrait_limit: 14 %}

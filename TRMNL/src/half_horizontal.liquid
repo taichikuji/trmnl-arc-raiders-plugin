@@ -1,21 +1,27 @@
-{% assign limit = 3 %}
-{% if large_device or small_portrait %}{% assign limit = 4 %}{% endif %}
-{% if large_portrait %}{% assign limit = 6 %}{% endif %}
-{% if info.stale %}{% assign limit = limit | minus: 1 %}{% endif %}
-{% assign active = info.live | slice: 0, limit %}
-{% assign upcoming = info.next | slice: 0, limit %}
-<div class="layout layout--col layout--top gap--none">
-  {% render "arc_header", wordmark: arc_wordmark, info: info %}
-  <main class="flex flex--col flex--top gap--none w--full">
+{% template arc_split_schedule %}
+  {% if info.stale %}{% assign limit = limit | minus: 1 %}{% endif %}
+  {% assign active = info.live | slice: 0, limit %}
+  {% assign upcoming = info.next | slice: 0, limit %}
+  <div class="flex flex--col flex--top gap--none w--full {{ visibility }}">
     {% if info.stale %}<span class="label label--base lg:label--large text--bold w--full">STALE SOURCE</span>{% endif %}
     {% if active.size > 0 or upcoming.size > 0 %}
       <div class="grid grid--cols-2 gap--medium w--full">
-        {% render "arc_schedule_column", entries: active, total: info.live.size, heading: 'Active', sprites: arc_icons, narrow: small_portrait %}
-        {% render "arc_schedule_column", entries: upcoming, total: info.next.size, heading: 'Upcoming', sprites: arc_icons, narrow: small_portrait %}
+        {% render "arc_schedule_column", entries: active, total: info.live.size, heading: 'Active', sprites: sprites, narrow: narrow %}
+        {% render "arc_schedule_column", entries: upcoming, total: info.next.size, heading: 'Upcoming', sprites: sprites, narrow: narrow %}
       </div>
       {% render "arc_omitted", info: info, shown_active: active.size, shown_next: upcoming.size %}
     {% else %}
       <span class="label label--base lg:label--large py--2">{{ info.status | escape }}</span>
     {% endif %}
+  </div>
+{% endtemplate %}
+
+<div class="layout layout--col layout--top gap--none">
+  {% render "arc_header", wordmark: arc_wordmark, info: info %}
+  <main class="w--full">
+    {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 3, visibility: 'portrait:hidden lg:hidden' %}
+    {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 4, narrow: true, visibility: 'hidden portrait:flex portrait:gap--none lg:portrait:hidden' %}
+    {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 4, visibility: 'hidden lg:landscape:flex lg:landscape:gap--none' %}
+    {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 6, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
   </main>
 </div>

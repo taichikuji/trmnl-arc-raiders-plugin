@@ -1,9 +1,6 @@
-{% assign feature = info.live.first | default: info.next.first %}
+{% template arc_full_schedule %}
 {% assign next_offset = 0 %}
 {% if feature and feature.active == false %}{% assign next_offset = 1 %}{% endif %}
-{% assign row_budget = 6 %}
-{% if large_device %}{% assign row_budget = 8 %}{% endif %}
-{% if large_portrait %}{% assign row_budget = 12 %}{% endif %}
 {% assign others = info.live | slice: 1, row_budget %}
 {% if others.size == 0 %}{% assign row_budget = row_budget | minus: 1 %}{% endif %}
 {% assign upcoming_limit = row_budget | minus: others.size %}
@@ -11,24 +8,18 @@
 {% assign shown_active = others.size %}
 {% if feature.active %}{% assign shown_active = shown_active | plus: 1 %}{% endif %}
 {% assign shown_next = upcoming.size | plus: next_offset %}
-<div class="layout layout--col layout--top gap--none">
-  {% render "arc_header", wordmark: arc_wordmark, info: info %}
-  <main class="{% if small_portrait %}flex flex--col flex--top{% else %}grid grid--cols-12{% endif %} gap--medium w--full stretch-y {% if small_portrait %}pt--2{% else %}py--2{% endif %}">
-    <div class="{% if small_portrait %}w--full h--56 no-shrink{% else %}col--span-5 lg:portrait:col--span-4 h--full{% endif %}">
-      {% render "arc_feature", entry: feature, info: info, sprites: arc_icons %}
-    </div>
-    <section class="{% if small_portrait %}w--full{% else %}col--span-7 lg:portrait:col--span-8 h--full{% endif %} flex flex--col flex--top flex--left gap--none">
+    <div class="w--full flex flex--col flex--top flex--left gap--none {{ visibility }}">
       <div class="flex flex--row flex--between w--full pb--1 border--h-black">
         <span class="label label--base lg:label--large text--bold">{% if feature.active %}ALSO ACTIVE{% else %}ACTIVE NOW{% endif %}</span>
         <span class="label label--base lg:label--large">{{ info.live.size }} TOTAL</span>
       </div>
-      {% for entry in others %}{% render "arc_entry", entry: entry, sprites: arc_icons %}{% endfor %}
+      {% for entry in others %}{% render "arc_entry", entry: entry, sprites: sprites %}{% endfor %}
       {% if others.size == 0 %}<span class="label label--base lg:label--large py--2">{% if feature.active %}No other active conditions{% else %}No conditions active{% endif %}</span>{% endif %}
       <div class="flex flex--row flex--between w--full pt--2 pb--1 border--h-black">
         <span class="label label--base lg:label--large text--bold">COMING UP</span>
         <span class="label label--base lg:label--large">NEXT PER CONDITION</span>
       </div>
-      {% for entry in upcoming %}{% render "arc_entry", entry: entry, sprites: arc_icons %}{% endfor %}
+      {% for entry in upcoming %}{% render "arc_entry", entry: entry, sprites: sprites %}{% endfor %}
       {% if upcoming.size == 0 and upcoming_limit > 0 %}<span class="label label--base lg:label--large py--2">{% if info.next.size > 0 %}No other upcoming conditions{% else %}None in the next 24 hours{% endif %}</span>{% endif %}
       <div class="flex flex--row flex--right gap--small w--full pt--1">
         {% render "arc_omitted", info: info, shown_active: shown_active, shown_next: shown_next %}
@@ -36,6 +27,21 @@
           {{ "https://arcraiders.com/map-conditions" | qr_code: 3, 'm' }}
         </div>
       </div>
+    </div>
+{% endtemplate %}
+
+{% assign feature = info.live.first | default: info.next.first %}
+<div class="layout layout--col layout--top gap--none">
+  {% render "arc_header", wordmark: arc_wordmark, info: info %}
+  <main class="grid grid--cols-12 portrait:flex portrait:flex--col portrait:flex--top lg:portrait:grid lg:portrait:grid--cols-12 gap--medium portrait:gap--medium lg:portrait:gap--medium w--full stretch-y pt--2 pb--2 portrait:pb--0 lg:portrait:pb--2">
+    <div class="col--span-5 lg:portrait:col--span-4 w--full h--full portrait:h--56 lg:portrait:h--full no-shrink">
+      {% render "arc_feature", entry: feature, info: info, sprites: arc_icons %}
+    </div>
+    <section class="col--span-7 lg:portrait:col--span-8 w--full h--full portrait:h--auto lg:portrait:h--full">
+      {% comment %}The preview can keep OG merge variables while switching the screen classes.{% endcomment %}
+      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 6, visibility: 'lg:hidden' %}
+      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 8, visibility: 'hidden lg:landscape:flex lg:landscape:gap--none' %}
+      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 12, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
     </section>
   </main>
 </div>

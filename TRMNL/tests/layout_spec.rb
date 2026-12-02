@@ -58,14 +58,21 @@ RSpec.describe 'ARC Raiders layouts' do
     'og' => [7, 3, 8, 3], 'x' => [9, 4, 10, 4], 'x-portrait' => [13, 6, 14, 6],
     'og-portrait' => [7, 4, 9, 4], 'og-2bit' => [7, 3, 8, 3]
   }
+  %w[x x-portrait og-portrait].each do |name|
+    devices["#{name}-preview"] = devices.fetch(name)
+    capacities["#{name}-preview"] = capacities.fetch(name)
+  end
 
   cases.each do |scenario, (data, time)|
     devices.each do |name, device|
+      preview = name.end_with?('-preview')
+      next if preview && !%w[ordinary crowded stale].include?(scenario)
       next if name == 'og-2bit' && !%w[ordinary five-active].include?(scenario)
 
       views.each_with_index do |view, index|
         it "renders #{scenario} #{name} #{view}" do
-          screen = trmnl.render(view: view, device: device, now: time, data: data)
+          variables = preview ? { trmnl: { device: { width: 800, height: 480, model: 'og_plus', orientation: 'landscape' } } } : {}
+          screen = trmnl.render(view: view, device: device, now: time, data: data, variables: variables)
           FileUtils.mkdir_p('_build/previews')
           image = MiniMagick::Image.read(screen.png_bytes)
           box = screen.box('.view')
@@ -93,9 +100,10 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(small_text).to be_empty
           expect(screen).to have_no_css('footer')
           if view == 'full'
-            bottom_reference = name == 'og-portrait' ? box : screen.box('[data-feature]')
-            qr = screen.box('.qr-code')
-            expect(qr.top + qr.height).to be <= bottom_reference.top + bottom_reference.height + 0.5
+            bottom_reference = device == devices.fetch('og-portrait') ? box : screen.box('[data-feature]')
+            expect(screen).to have_css('.qr-code', count: 1)
+            qr_bottom = screen.evaluate('[...document.querySelectorAll(".qr-code")].find(el => el.getClientRects().length).getBoundingClientRect().bottom')
+            expect(qr_bottom).to be <= bottom_reference.bottom + 0.5
           else
             expect(screen).to have_no_css('[data-feature]')
             expect(screen).to have_no_css('.qr-code')
@@ -104,6 +112,10 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(screen).to have_text('STALE SOURCE') if scenario == 'stale'
 
           b = screen.result.data.fetch('briefing')
+          if preview
+            expect(screen.result.data.dig('trmnl', 'device').values_at('width', 'height', 'model', 'orientation')).to eq([800, 480, 'og_plus', 'landscape'])
+            expect(screen.evaluate('document.querySelector(".screen").classList.value.split(/\s+/)')).to include(*device[:screen_classes].split)
+          end
           rows = screen.all('[data-entry]')
           limit = capacities.fetch(name)[index]
           if view == 'full'
