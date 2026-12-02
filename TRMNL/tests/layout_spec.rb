@@ -55,7 +55,7 @@ RSpec.describe 'ARC Raiders layouts' do
     'og-2bit' => { model: 'og_plus', width: 800, height: 480, bit_depth: 2, screen_classes: 'screen screen--ogv2 screen--md screen--2bit' }
   }
   capacities = {
-    'og' => [7, 3, 8, 3], 'x' => [9, 4, 10, 4], 'x-portrait' => [12, 6, 14, 6],
+    'og' => [7, 3, 8, 3], 'x' => [9, 4, 10, 4], 'x-portrait' => [13, 6, 14, 6],
     'og-portrait' => [7, 4, 9, 4], 'og-2bit' => [7, 3, 8, 3]
   }
 

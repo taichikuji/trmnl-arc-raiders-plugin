@@ -3,7 +3,7 @@
 {% if feature and feature.active == false %}{% assign next_offset = 1 %}{% endif %}
 {% assign row_budget = 6 %}
 {% if large_device %}{% assign row_budget = 8 %}{% endif %}
-{% if large_portrait %}{% assign row_budget = 11 %}{% endif %}
+{% if large_portrait %}{% assign row_budget = 12 %}{% endif %}
 {% assign others = info.live | slice: 1, row_budget %}
 {% if others.size == 0 %}{% assign row_budget = row_budget | minus: 1 %}{% endif %}
 {% assign upcoming_limit = row_budget | minus: others.size %}
