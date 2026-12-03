@@ -2,9 +2,9 @@
 
 Map conditions for your next trip topside. Active and upcoming ARC Raiders events on TRMNL, with official event symbols and local start and end times.
 
-<a href="TRMNL/README.md#setup"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
+<a href="https://trmnl.com/recipes/arc-raiders-542750"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
 
-[Set up on TRMNL](TRMNL/README.md#setup)
+[Install on TRMNL](https://trmnl.com/recipes/arc-raiders-542750)
 
 ![Active and upcoming ARC Raiders map conditions on TRMNL](TRMNL/media/preview_full.webp)
 
