@@ -142,3 +142,12 @@ test('distinguishes the repeated hour when daylight saving ends', () => {
   assert.equal(b.live[0].when, '02:00 CEST–02:00 CET');
   assert.equal(b.live[0].time, '02:00 CET');
 });
+
+test('shows source cache time locally only when the schedule and timestamp are valid', () => {
+  assert.equal(briefing([event()], { cachedAt: now - 240000, ...madrid }).source_updated, '12:56');
+  assert.equal(briefing([], { cachedAt: now - 86400000, ...madrid }).source_updated, '16 Nov');
+  for (const cachedAt of [undefined, null, '', 'not a timestamp', 0, now + 1]) {
+    assert.equal(briefing([event()], { cachedAt }).source_updated, null);
+  }
+  assert.equal(briefing([null], { cachedAt: now }).source_updated, null);
+});

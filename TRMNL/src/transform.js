@@ -63,6 +63,9 @@ function run(input) {
       region: typeof region === 'string' ? region : 'unknown',
       status: unavailable ? 'Schedule unavailable' : active.length || upcoming.length ? 'Schedule ready' : 'No scheduled conditions',
       stale: Number.isFinite(cachedAt) && now - cachedAt > 10800000,
+      source_updated: !unavailable && cachedAt > 0 && cachedAt <= now
+        ? (day.format(cachedAt) === day.format(now) ? clock : date).format(cachedAt)
+        : null,
       live: active.map(ev => decorate(ev, true)),
       next: upcoming.map(ev => decorate(ev, false))
     }

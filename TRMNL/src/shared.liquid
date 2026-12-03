@@ -44,7 +44,14 @@
   <section class="inverse flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
     <div class="flex flex--row flex--between w--full">
       <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
-      <span class="label label--base lg:label--large portrait:hidden">TOPSIDE</span>
+      {% if info.source_updated %}
+        <span class="label label--base lg:label--large flex flex--row flex--center gap--small no-shrink portrait:hidden" data-source-updated="true" aria-label="Source updated {{ info.source_updated | escape }}">
+          <svg class="w--4 h--4 lg:w--5 lg:h--5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5v4h-4M13.35 6.5a5.5 5.5 0 1 0 .11 2.5"/></svg>
+          {{ info.source_updated | escape }}
+        </span>
+      {% else %}
+        <span class="label label--base lg:label--large portrait:hidden">TOPSIDE</span>
+      {% endif %}
     </div>
     <div class="flex flex--col flex--center w--full grow gap--small">
       {% render "arc_icon", entry: entry, sprites: sprites, size: 'w--32 h--32 portrait:w--16 portrait:h--16 lg:w--48 lg:h--48 lg:portrait:w--40 lg:portrait:h--40' %}
