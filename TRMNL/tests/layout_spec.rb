@@ -100,6 +100,7 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(small_text).to be_empty
           expect(screen).to have_no_css('footer')
           if view == 'full'
+            expect(screen).to have_css('table.table', count: 2)
             bottom_reference = device == devices.fetch('og-portrait') ? box : screen.box('[data-feature]')
             expect(screen).to have_css('.qr-code', count: 1)
             qr_bottom = screen.evaluate('[...document.querySelectorAll(".qr-code")].find(el => el.getClientRects().length).getBoundingClientRect().bottom')
@@ -144,7 +145,11 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(rows.size).to eq(expected.size)
           expect(rows.map { it['data-active'] }).to eq(expected.map { it['active'].to_s })
           rows.zip(expected).each do |row, entry|
-            expect(row.text).to include("#{entry['active'] ? 'Ends' : 'Starts'} #{entry['time']}") unless view == 'full'
+            if view == 'full' && row.tag_name == 'tr'
+              expect(row.text.tr("\u00a0", ' ').gsub(/–\s+/, '–')).to include(entry['when'])
+            elsif view != 'full'
+              expect(row.text).to include("#{entry['active'] ? 'Ends' : 'Starts'} #{entry['time']}")
+            end
             next if entry['name'].start_with?('An unfamiliar')
 
             expect(row.find('[data-condition-name]').text.downcase).to eq(entry['name'].downcase)

@@ -78,16 +78,13 @@
 {% endtemplate %}
 
 {% template arc_entry %}
-  <div class="flex flex--row flex--left gap--small w--full border--h-50 {% if narrow %}h--[72px]{% elsif tight %}h--[42px] lg:h--[62px] portrait:h--[64px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
+  <div class="flex flex--row flex--left gap--small w--full border--h-50 {% if narrow %}h--[72px]{% else %}h--[42px] lg:h--[62px] portrait:h--[64px] lg:portrait:h--[62px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
     {% unless narrow %}{% render "arc_icon", entry: entry, sprites: sprites, size: 'w--7 h--7 lg:w--10 lg:h--10' %}{% endunless %}
     <div class="flex flex--col flex--left gap--none stretch-x w--min-0">
-      <div class="flex flex--row flex--between gap--small w--full">
-        <span class="title {% if narrow %}title--small lg:title--base{% else %}title--base lg:title--large{% endif %} stretch-x w--min-0" data-clamp="{% if narrow %}2{% else %}1{% endif %}" data-clamp-portrait="2" data-clamp-lg-portrait="1" data-condition-name="true">{{ entry.name | escape }}</span>
-        {% unless tight %}<span class="label label--base lg:label--large text--bold no-shrink">{{ entry.until_label | escape }}</span>{% endunless %}
-      </div>
-      <div class="flex {% if narrow %}flex--col flex--left gap--none{% elsif tight %}flex--row flex--between gap--small{% else %}flex--row flex--between gap--none{% endif %} w--full">
+      <span class="title {% if narrow %}title--small lg:title--base{% else %}title--base lg:title--large{% endif %} w--full" data-clamp="{% if narrow %}2{% else %}1{% endif %}" data-clamp-portrait="2" data-clamp-lg-portrait="1" data-condition-name="true">{{ entry.name | escape }}</span>
+      <div class="flex {% if narrow %}flex--col flex--left gap--none{% else %}flex--row flex--between gap--small{% endif %} w--full">
         <span class="label label--base lg:label--large" data-clamp="1">{{ entry.map | escape }}</span>
-        <span class="label label--base lg:label--large{% if tight %} no-shrink{% endif %}">{% if tight %}{% if entry.active %}Ends{% else %}Starts{% endif %} {{ entry.time | escape }}{% else %}{{ entry.when | escape }}{% endif %}</span>
+        <span class="label label--base lg:label--large no-shrink">{% if entry.active %}Ends{% else %}Starts{% endif %} {{ entry.time | escape }}</span>
       </div>
     </div>
   </div>
@@ -123,7 +120,7 @@
       <span class="label label--base lg:label--large">{{ info.live.size }} ACTIVE · {{ info.next.size }} NEXT</span>
     </div>
     {% for entry in entries %}
-      {% render "arc_entry", entry: entry, sprites: sprites, tight: true, narrow: narrow_rows %}
+      {% render "arc_entry", entry: entry, sprites: sprites, narrow: narrow_rows %}
     {% else %}
       <span class="label label--base lg:label--large py--2">{{ info.status | escape }}</span>
     {% endfor %}
@@ -138,7 +135,7 @@
       <span class="label label--base lg:label--large">{{ total }} TOTAL</span>
     </div>
     {% for entry in entries %}
-      {% render "arc_entry", entry: entry, sprites: sprites, tight: true, narrow: narrow %}
+      {% render "arc_entry", entry: entry, sprites: sprites, narrow: narrow %}
     {% else %}
       <span class="label label--base lg:label--large py--2 w--full">No {{ heading | downcase }} conditions</span>
     {% endfor %}
