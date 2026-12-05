@@ -17,6 +17,7 @@
 {% endtemplate %}
 
 <div class="layout layout--col layout--top gap--none">
+  {% render "arc_header", wordmark: arc_wordmark, info: info %}
   <main class="w--full">
     {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 3, visibility: 'portrait:hidden lg:hidden' %}
     {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 4, narrow: true, visibility: 'hidden portrait:flex portrait:gap--none lg:portrait:hidden' %}
@@ -24,4 +25,3 @@
     {% render "arc_split_schedule", info: info, sprites: arc_icons, limit: 6, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
   </main>
 </div>
-{% render "arc_title_bar", wordmark: arc_wordmark, info: info %}
