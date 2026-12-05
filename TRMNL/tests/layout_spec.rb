@@ -112,6 +112,10 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(screen).to have_text('STALE SOURCE') if scenario == 'stale'
 
           b = screen.result.data.fetch('briefing')
+          expect(screen).to have_css('.view > .layout + .title_bar', count: 1)
+          expect(screen).to have_css('.title_bar img[alt="ARC Raiders"]')
+          region = { 'north-america' => 'North America', 'east-asia' => 'East Asia' }.fetch(b['region']) { b['region'].tr('-', ' ').capitalize }
+          expect(screen.find('.title_bar .instance').text).to eq(region)
           if preview
             expect(screen.result.data.dig('trmnl', 'device').values_at('width', 'height', 'model', 'orientation')).to eq([800, 480, 'og_plus', 'landscape'])
             expect(screen.evaluate('document.querySelector(".screen").classList.value.split(/\s+/)')).to include(*device[:screen_classes].split)
