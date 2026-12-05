@@ -48,7 +48,7 @@
 {% endtemplate %}
 
 {% template arc_feature %}
-  <section class="inverse flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
+  <section class="inverse rounded flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
     <div class="flex flex--row flex--between w--full">
       <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE NOW{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
       {% if info.source_updated %}
