@@ -42,5 +42,5 @@ custom_fields:
     <br/><br/> No game account or API key is required. This is an unofficial community recipe
     and is not affiliated with Embark Studios or MetaForge. Created by Ivan Perez.
 name: ARC Raiders
-description: ARC Raiders map events and times
+description: Live map events and what's next
 refresh_interval: 15

@@ -33,24 +33,29 @@
   <svg class="{{ size }}" aria-hidden="true"{{ drawing }}</svg>
 {% endtemplate %}
 
-{% template arc_header %}
-  <header class="flex flex--row flex--between w--full pb--2 border--h-black gap--small">
-    <img class="image image--adaptive no-shrink h--[18px] lg:h--6 w--40 {% if compact %}portrait:w--[72px]{% else %}portrait:w--24{% endif %} lg:w--52 lg:portrait:w--40" alt="ARC Raiders" src="data:image/svg+xml;base64,{{ wordmark }}">
-    <span class="label label--base lg:label--large">{{ info.region | replace: '-', ' ' | upcase | escape }}</span>
-  </header>
+{% template arc_title_bar %}
+  {% capture region %}
+    {%- case info.region -%}
+      {%- when 'north-america' -%}North America
+      {%- when 'east-asia' -%}East Asia
+      {%- else -%}{{ info.region | replace: '-', ' ' | capitalize }}
+    {%- endcase -%}
+  {% endcapture %}
+  <div class="title_bar">
+    <img class="image image--adaptive no-shrink {% if compact %}w--32 portrait:w--[72px]{% else %}w--40 portrait:w--24{% endif %} lg:w--52 lg:portrait:w--40" alt="ARC Raiders" src="data:image/svg+xml;base64,{{ wordmark }}">
+    <span class="instance lg:text--large">{{ region | strip | escape }}</span>
+  </div>
 {% endtemplate %}
 
 {% template arc_feature %}
   <section class="inverse flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
     <div class="flex flex--row flex--between w--full">
-      <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
+      <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE NOW{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
       {% if info.source_updated %}
         <span class="label label--base lg:label--large flex flex--row flex--center gap--small no-shrink portrait:hidden" data-source-updated="true" aria-label="Source updated {{ info.source_updated | escape }}">
           <svg class="w--4 h--4 lg:w--5 lg:h--5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5v4h-4M13.35 6.5a5.5 5.5 0 1 0 .11 2.5"/></svg>
           {{ info.source_updated | escape }}
         </span>
-      {% else %}
-        <span class="label label--base lg:label--large portrait:hidden">TOPSIDE</span>
       {% endif %}
     </div>
     <div class="flex flex--col flex--center w--full grow gap--small">
@@ -97,7 +102,6 @@
 
 {% template arc_compact %}
   <div class="layout layout--col layout--top gap--none">
-    {% render "arc_header", wordmark: wordmark, info: info, compact: true %}
     <main class="w--full">
       {% render "arc_compact_schedule", info: info, sprites: sprites, limit: landscape_limit, visibility: 'portrait:hidden lg:hidden' %}
       {% render "arc_compact_schedule", info: info, sprites: sprites, limit: portrait_limit, narrow_rows: true, visibility: 'hidden portrait:flex portrait:gap--none lg:portrait:hidden' %}
@@ -105,6 +109,7 @@
       {% render "arc_compact_schedule", info: info, sprites: sprites, limit: large_portrait_limit, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
     </main>
   </div>
+  {% render "arc_title_bar", wordmark: wordmark, info: info, compact: true %}
 {% endtemplate %}
 
 {% template arc_compact_schedule %}
