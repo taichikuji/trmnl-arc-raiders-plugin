@@ -2,9 +2,9 @@
 
 Live map conditions and what's next. Active and upcoming ARC Raiders events on TRMNL, with official event symbols and local start and end times.
 
-<a href="https://trmnl.com/recipes/arc-raiders-542750"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
+<a href="https://trmnl.com/recipes/542750"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
 
-[Install on TRMNL](https://trmnl.com/recipes/arc-raiders-542750)
+[Install on TRMNL](https://trmnl.com/recipes/542750)
 
 ![Active and upcoming ARC Raiders map conditions on TRMNL](TRMNL/media/preview_full.webp)
 
