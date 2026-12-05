@@ -124,6 +124,10 @@ RSpec.describe 'ARC Raiders layouts' do
           limit = capacities.fetch(name)[index]
           if view == 'full'
             limit -= 1 if b['live'].size <= 1
+            if %w[og og-2bit].include?(name)
+              extra_rows = (b['live'] + b['next']).drop(1).take(limit)
+              limit += 1 if extra_rows.none? { |entry| entry['when'].include?(' ') }
+            end
           elsif b['stale']
             limit -= 1
           end

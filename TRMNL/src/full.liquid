@@ -37,6 +37,17 @@
 {% template arc_full_schedule %}
 {% assign next_offset = 0 %}
 {% if feature and feature.active == false %}{% assign next_offset = 1 %}{% endif %}
+{% if extra_row %}
+  {% assign candidate_budget = row_budget | plus: 1 %}
+  {% if info.live.size <= 1 %}{% assign candidate_budget = candidate_budget | minus: 1 %}{% endif %}
+  {% assign candidates = info.live | concat: info.next | slice: 1, candidate_budget %}
+  {% comment %}Dated or zoned times can wrap, so reserve the extra row's height for them.{% endcomment %}
+  {% assign short_times = true %}
+  {% for entry in candidates %}
+    {% if entry.when contains ' ' %}{% assign short_times = false %}{% break %}{% endif %}
+  {% endfor %}
+  {% if short_times %}{% assign row_budget = row_budget | plus: 1 %}{% endif %}
+{% endif %}
 {% assign others = info.live | slice: 1, row_budget %}
 {% if others.size == 0 %}{% assign row_budget = row_budget | minus: 1 %}{% endif %}
 {% assign upcoming_limit = row_budget | minus: others.size %}
@@ -80,7 +91,8 @@
     </div>
     <section class="col--span-7 lg:portrait:col--span-8 w--full h--full portrait:h--auto lg:portrait:h--full">
       {% comment %}The preview can keep OG merge variables while switching the screen classes.{% endcomment %}
-      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 6, visibility: 'lg:hidden' %}
+      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 6, extra_row: true, visibility: 'portrait:hidden lg:hidden' %}
+      {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 6, visibility: 'hidden portrait:flex portrait:gap--none lg:portrait:hidden' %}
       {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 8, visibility: 'hidden lg:landscape:flex lg:landscape:gap--none' %}
       {% render "arc_full_schedule", info: info, feature: feature, sprites: arc_icons, row_budget: 12, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
     </section>
