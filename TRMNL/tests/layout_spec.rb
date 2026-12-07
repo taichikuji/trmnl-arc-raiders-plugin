@@ -54,13 +54,8 @@ RSpec.describe 'ARC Raiders layouts' do
     'og-portrait' => { model: 'og_plus', width: 480, height: 800, bit_depth: 2, screen_classes: 'screen screen--ogv2 screen--md screen--2bit screen--portrait' },
     'og-2bit' => { model: 'og_plus', width: 800, height: 480, bit_depth: 2, screen_classes: 'screen screen--ogv2 screen--md screen--2bit' }
   }
-  capacities = {
-    'og' => [7, 3, 8, 3], 'x' => [9, 4, 10, 4], 'x-portrait' => [13, 6, 14, 6],
-    'og-portrait' => [7, 4, 9, 4], 'og-2bit' => [7, 3, 8, 3]
-  }
   %w[x x-portrait og-portrait].each do |name|
     devices["#{name}-preview"] = devices.fetch(name)
-    capacities["#{name}-preview"] = capacities.fetch(name)
   end
 
   cases.each do |scenario, (data, time)|
@@ -69,7 +64,7 @@ RSpec.describe 'ARC Raiders layouts' do
       next if preview && !%w[ordinary crowded stale].include?(scenario)
       next if name == 'og-2bit' && !%w[ordinary five-active].include?(scenario)
 
-      views.each_with_index do |view, index|
+      views.each do |view|
         it "renders #{scenario} #{name} #{view}" do
           variables = preview ? { trmnl: { device: { width: 800, height: 480, model: 'og_plus', orientation: 'landscape' } } } : {}
           screen = trmnl.render(view: view, device: device, now: time, data: data, variables: variables)
@@ -117,16 +112,12 @@ RSpec.describe 'ARC Raiders layouts' do
             expect(screen.evaluate('document.querySelector(".screen").classList.value.split(/\s+/)')).to include(*device[:screen_classes].split)
           end
           rows = screen.all('[data-entry]')
-          limit = capacities.fetch(name)[index]
-          if view == 'full'
-            limit -= 1 if b['live'].size <= 1
-          elsif b['stale']
-            limit -= 1
-          end
+          active_count = rows.count { |row| row['data-active'] == 'true' }
+          upcoming_count = rows.size - active_count
+          active = b['live'].take(active_count)
+          upcoming = b['next'].take(upcoming_count)
+          expected = active + upcoming
           if view == 'half_horizontal'
-            active = b['live'].take(limit)
-            upcoming = b['next'].take(limit)
-            expected = active + upcoming
             if expected.any?
               active_column = screen.find('section[aria-label="Active conditions"]')
               upcoming_column = screen.find('section[aria-label="Upcoming conditions"]')
@@ -135,8 +126,8 @@ RSpec.describe 'ARC Raiders layouts' do
               expect(active_column.text).to include('No active conditions') if active.empty?
               expect(upcoming_column.text).to include('No upcoming conditions') if upcoming.empty?
             end
-          else
-            expected = (b['live'] + b['next']).take(limit)
+          elsif upcoming.any?
+            expect(active_count).to eq(b['live'].size)
           end
           expect(rows.size).to eq(expected.size)
           expect(rows.map { it['data-active'] }).to eq(expected.map { it['active'].to_s })
@@ -151,9 +142,26 @@ RSpec.describe 'ARC Raiders layouts' do
           omitted_labels = []
           omitted_labels << "#{omitted_active} active" if omitted_active.positive?
           omitted_labels << "#{omitted_next} upcoming" if omitted_next.positive?
-          expect(screen.all('[data-omitted]').map(&:text)).to eq(omitted_labels.empty? ? [] : ["+#{omitted_labels.join(' · ')}"])
+          labels = screen.all('[data-omitted]').map(&:text).reject(&:empty?)
+          expect(labels).to eq(omitted_labels.empty? ? [] : ["+#{omitted_labels.join(' · ')}"])
           expect(screen.text.downcase).to include(b['status'].downcase) unless b['status'] == 'Schedule ready'
-          expect(screen.evaluate("document.querySelectorAll('.view script').length")).to eq(0)
+          fit = screen.evaluate(<<~JS)
+            [...document.querySelectorAll('[data-arc-list]')].filter(list => list.getClientRects().length).every(list => {
+              const bottom = list.getBoundingClientRect().bottom;
+              const children = [...list.children];
+              const visible = children.filter(row => row.getClientRects().length);
+              const hidden = children.find(row => !row.getClientRects().length);
+              const end = visible.at(-1)?.getBoundingClientRect().bottom ?? list.getBoundingClientRect().top;
+              if (end > bottom + 0.2) return false;
+              if (!hidden) return true;
+              const measured = hidden.hasAttribute('data-arc-heading') ? [hidden, hidden.nextElementSibling] : [hidden];
+              measured.forEach(row => row.classList.remove('hidden'));
+              const fits = measured.at(-1).getBoundingClientRect().bottom <= bottom + 0.1;
+              measured.forEach(row => row.classList.add('hidden'));
+              return !fits;
+            })
+          JS
+          expect(fit).to be(true)
           expect(screen.evaluate("[...document.querySelectorAll('.view img')].every(img => img.complete && img.naturalWidth > 0)")).to be(true)
         end
       end

@@ -73,14 +73,16 @@
 {% endtemplate %}
 
 {% template arc_entry %}
-  <div class="flex flex--row flex--left gap--small w--full border--h-50 {% if narrow %}h--[72px]{% elsif tight %}h--[42px] lg:h--[62px] portrait:h--[64px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
-    {% unless narrow %}{% render "arc_icon", entry: entry, sprites: sprites, size: 'w--7 h--7 lg:w--10 lg:h--10' %}{% endunless %}
+  <div class="flex flex--row flex--left gap--small w--full no-shrink border--h-50 {% if tight %}h--[42px] lg:h--[62px] portrait:h--[72px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
+    {% assign icon_size = 'w--7 h--7 lg:w--10 lg:h--10' %}
+    {% if tight %}{% assign icon_size = icon_size | append: ' portrait:hidden lg:portrait:block' %}{% endif %}
+    {% render "arc_icon", entry: entry, sprites: sprites, size: icon_size %}
     <div class="flex flex--col flex--left gap--none stretch-x w--min-0">
       <div class="flex flex--row flex--between gap--small w--full">
-        <span class="title {% if narrow %}title--small lg:title--base{% else %}title--base lg:title--large{% endif %} stretch-x w--min-0" data-clamp="{% if narrow %}2{% else %}1{% endif %}" data-clamp-portrait="2" data-clamp-lg-portrait="1" data-condition-name="true">{{ entry.name | escape }}</span>
+        <span class="title title--base lg:title--large {% if tight %}portrait:title--small lg:portrait:title--large{% endif %} stretch-x w--min-0" data-clamp="1" data-clamp-portrait="2" data-clamp-lg-portrait="1" data-condition-name="true">{{ entry.name | escape }}</span>
         {% unless tight %}<span class="label label--base lg:label--large text--bold no-shrink">{{ entry.until_label | escape }}</span>{% endunless %}
       </div>
-      <div class="flex {% if narrow %}flex--col flex--left gap--none{% elsif tight %}flex--row flex--between gap--small{% else %}flex--row flex--between gap--none{% endif %} w--full">
+      <div class="flex {% if tight %}flex--row flex--between gap--small portrait:flex--col portrait:flex--left portrait:gap--none lg:portrait:flex--row lg:portrait:flex--between lg:portrait:gap--small{% else %}flex--row flex--between gap--none{% endif %} w--full">
         <span class="label label--base lg:label--large" data-clamp="1">{{ entry.map | escape }}</span>
         <span class="label label--base lg:label--large{% if tight %} no-shrink{% endif %}">{% if tight %}{% if entry.active %}Ends{% else %}Starts{% endif %} {{ entry.time | escape }}{% else %}{{ entry.when | escape }}{% endif %}</span>
       </div>
@@ -88,54 +90,99 @@
   </div>
 {% endtemplate %}
 
-{% template arc_omitted %}
-  {% assign omitted_active = info.live.size | minus: shown_active %}
-  {% assign omitted_next = info.next.size | minus: shown_next %}
-  {% assign omitted = omitted_active | plus: omitted_next %}
-  {% if omitted > 0 %}<span class="label label--base lg:label--large pt--1" data-omitted="{{ omitted }}">+{% if omitted_active > 0 %}{{ omitted_active }} active{% endif %}{% if omitted_active > 0 and omitted_next > 0 %} · {% endif %}{% if omitted_next > 0 %}{{ omitted_next }} upcoming{% endif %}</span>{% endif %}
+{% template arc_fit %}
+<script>
+  (() => {
+    const schedule = document.currentScript.previousElementSibling;
+    const lists = [...schedule.querySelectorAll('[data-arc-list]')];
+    const count = schedule.querySelector('[data-omitted]');
+    const footer = count.closest('[data-arc-counter]');
+    const fit = () => {
+      if (!schedule.clientHeight) return;
+      lists.forEach(list => Array.from(list.children).forEach(row => row.classList.remove('hidden')));
+      footer?.classList.remove('hidden');
+      if (footer && lists.every(list => list.lastElementChild.getBoundingClientRect().bottom
+          <= list.getBoundingClientRect().bottom + footer.offsetHeight + 0.1)) {
+        footer.classList.add('hidden');
+        count.textContent = '';
+        return;
+      }
+
+      const hidden = { true: 0, false: 0 };
+      for (const list of lists) {
+        const rows = [...list.children];
+        const bottom = list.getBoundingClientRect().bottom;
+        const cutoff = rows.findIndex((row, i) => {
+          // A heading only fits if its first event (or empty message) fits too.
+          const last = row.hasAttribute('data-arc-heading') ? rows[i + 1] : row;
+          return last.getBoundingClientRect().bottom > bottom + 0.1;
+        });
+        if (cutoff < 0) continue;
+        for (const row of rows.slice(cutoff)) {
+          row.classList.add('hidden');
+          if (row.dataset.entry) hidden[row.dataset.active]++;
+        }
+      }
+      const parts = [];
+      if (hidden.true) parts.push(`${hidden.true} active`);
+      if (hidden.false) parts.push(`${hidden.false} upcoming`);
+      const label = parts.length ? `+${parts.join(' · ')}` : '';
+      if (count.textContent !== label) count.textContent = label;
+    };
+    new ResizeObserver(fit).observe(schedule);
+    document.fonts.ready.then(fit);
+  })();
+</script>
+{% endtemplate %}
+
+{% template arc_count %}
+  <span class="label label--base lg:label--large no-shrink" data-omitted></span>
 {% endtemplate %}
 
 {% template arc_compact %}
-  <div class="layout layout--col layout--top gap--none">
+  <div class="layout layout--col layout--top gap--none portrait:pb--1">
     {% render "arc_header", wordmark: wordmark, info: info, compact: true %}
-    <main class="w--full">
-      {% render "arc_compact_schedule", info: info, sprites: sprites, limit: landscape_limit, visibility: 'portrait:hidden lg:hidden' %}
-      {% render "arc_compact_schedule", info: info, sprites: sprites, limit: portrait_limit, narrow_rows: true, visibility: 'hidden portrait:flex portrait:gap--none lg:portrait:hidden' %}
-      {% render "arc_compact_schedule", info: info, sprites: sprites, limit: large_limit, visibility: 'hidden lg:landscape:flex lg:landscape:gap--none' %}
-      {% render "arc_compact_schedule", info: info, sprites: sprites, limit: large_portrait_limit, visibility: 'hidden lg:portrait:flex lg:portrait:gap--none' %}
+    <main class="flex flex--col gap--none w--full grow h--min-0">
+      {% render "arc_compact_schedule", info: info, sprites: sprites %}
     </main>
   </div>
 {% endtemplate %}
 
 {% template arc_compact_schedule %}
-  {% if info.stale %}{% assign limit = limit | minus: 1 %}{% endif %}
-  {% assign entries = info.live | concat: info.next | slice: 0, limit %}
-  {% assign shown_active = info.live.size | at_most: entries.size %}
-  {% assign shown_next = entries.size | minus: shown_active %}
-  <div class="flex flex--col flex--top gap--none w--full {{ visibility }}">
-    <div class="flex flex--col flex--left gap--none w--full py--1 border--h-black">
+  {% assign entries = info.live | concat: info.next %}
+  <div class="flex flex--col flex--top gap--none w--full grow h--min-0">
+    <div class="flex flex--col flex--left gap--none w--full py--1 border--h-black no-shrink">
       {% if info.stale %}<span class="label label--base lg:label--large text--bold">STALE SOURCE</span>{% endif %}
       <span class="label label--base lg:label--large">{{ info.live.size }} ACTIVE · {{ info.next.size }} NEXT</span>
     </div>
-    {% for entry in entries %}
-      {% render "arc_entry", entry: entry, sprites: sprites, tight: true, narrow: narrow_rows %}
+    <div class="flex flex--col flex--top gap--none w--full grow h--min-0" data-arc-list>
+      {% for entry in entries %}
+        {% render "arc_entry", entry: entry, sprites: sprites, tight: true %}
+      {% else %}
+        <span class="label label--base lg:label--large py--2 no-shrink">{{ info.status | escape }}</span>
+      {% endfor %}
+    </div>
+    {% if entries.size > 0 %}
+      <div class="flex flex--row flex--left w--full no-shrink h--4 lg:h--6" data-arc-counter>{% render "arc_count" %}</div>
     {% else %}
-      <span class="label label--base lg:label--large py--2">{{ info.status | escape }}</span>
-    {% endfor %}
-    {% render "arc_omitted", info: info, shown_active: shown_active, shown_next: shown_next %}
+      <span data-omitted hidden></span>
+    {% endif %}
   </div>
+  {% render "arc_fit" %}
 {% endtemplate %}
 
 {% template arc_schedule_column %}
-  <section class="flex flex--col flex--top gap--none w--full w--min-0" aria-label="{{ heading }} conditions">
-    <div class="flex flex--row flex--between w--full py--1 border--h-black">
+  <section class="flex flex--col flex--top gap--none w--full w--min-0 h--min-0" aria-label="{{ heading }} conditions">
+    <div class="flex flex--row flex--between w--full py--1 border--h-black no-shrink">
       <span class="label label--base lg:label--large text--bold">{{ heading | upcase }}</span>
-      <span class="label label--base lg:label--large">{{ total }} TOTAL</span>
+      <span class="label label--base lg:label--large">{{ entries.size }} TOTAL</span>
     </div>
-    {% for entry in entries %}
-      {% render "arc_entry", entry: entry, sprites: sprites, tight: true, narrow: narrow %}
-    {% else %}
-      <span class="label label--base lg:label--large py--2 w--full">No {{ heading | downcase }} conditions</span>
-    {% endfor %}
+    <div class="flex flex--col flex--top gap--none w--full grow h--min-0" data-arc-list>
+      {% for entry in entries %}
+        {% render "arc_entry", entry: entry, sprites: sprites, tight: true %}
+      {% else %}
+        <span class="label label--base lg:label--large py--2 w--full no-shrink">No {{ heading | downcase }} conditions</span>
+      {% endfor %}
+    </div>
   </section>
 {% endtemplate %}
