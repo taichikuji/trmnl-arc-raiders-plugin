@@ -5,35 +5,46 @@
     {% assign upcoming = info.next | slice: 1, info.next.size %}
   {% endif %}
   <div class="flex flex--col flex--top flex--left gap--none w--full h--full">
-    <div class="flex flex--col flex--top gap--none w--full grow h--min-0" data-arc-list>
-      <div class="flex flex--row flex--between w--full pb--1 border--h-black no-shrink" data-arc-heading>
+    {% render "arc_overflow_start" %}
+      <div class="label flex flex--row flex--between w--full pb--1 border--h-black no-shrink">
         <span class="label label--base lg:label--large text--bold">{% if feature.active %}ALSO ACTIVE{% else %}ACTIVE NOW{% endif %}</span>
         <span class="label label--base lg:label--large">{{ info.live.size }} TOTAL</span>
       </div>
-      {% for entry in others %}{% render "arc_entry", entry: entry, sprites: sprites %}{% endfor %}
+      {% for entry in others %}{% render "arc_overflow_row", entry: entry, sprites: sprites %}{% endfor %}
       {% if others.size == 0 %}<span class="label label--base lg:label--large py--2 no-shrink">{% if feature.active %}No other active conditions{% else %}No conditions active{% endif %}</span>{% endif %}
-      <div class="flex flex--row flex--between w--full pt--2 pb--1 border--h-black no-shrink" data-arc-heading>
-        <span class="label label--base lg:label--large text--bold">COMING UP</span>
-        <span class="label label--base lg:label--large">NEXT PER CONDITION</span>
-      </div>
-      {% for entry in upcoming %}{% render "arc_entry", entry: entry, sprites: sprites %}{% endfor %}
-      {% if upcoming.size == 0 %}<span class="label label--base lg:label--large py--2 no-shrink">{% if info.next.size > 0 %}No other upcoming conditions{% else %}None in the next 24 hours{% endif %}</span>{% endif %}
-    </div>
-    <div class="flex flex--row flex--right flex--center-y gap--small w--full pt--1 no-shrink">
-      {% render "arc_count" %}
+      {% for entry in upcoming %}
+        {% if forloop.first %}
+          <div class="item flex flex--col flex--top p--0 gap--none w--full no-shrink">
+            <div class="flex flex--row flex--between w--full pt--2 pb--1 border--h-black no-shrink">
+              <span class="label label--base lg:label--large text--bold">COMING UP</span>
+              <span class="label label--base lg:label--large">NEXT PER CONDITION</span>
+            </div>
+            {% render "arc_entry", entry: entry, sprites: sprites %}
+          </div>
+        {% else %}
+          {% render "arc_overflow_row", entry: entry, sprites: sprites %}
+        {% endif %}
+      {% else %}
+        <div class="label flex flex--row flex--between w--full pt--2 pb--1 border--h-black no-shrink">
+          <span class="label label--base lg:label--large text--bold">COMING UP</span>
+          <span class="label label--base lg:label--large">NEXT PER CONDITION</span>
+        </div>
+        <span class="label label--base lg:label--large py--2 no-shrink">{% if info.next.size > 0 %}No other upcoming conditions{% else %}None in the next 24 hours{% endif %}</span>
+      {% endfor %}
+    {% render "arc_overflow_end" %}
+    <div class="flex flex--row flex--right flex--center-y gap--small w--full pt--1 lg:portrait:pt--0 no-shrink">
       <div class="flex no-shrink w--[56px] lg:w--[74px]" role="img" aria-label="QR code for the official ARC Raiders map conditions schedule">
         {{ "https://arcraiders.com/map-conditions" | qr_code: 3, 'm' }}
       </div>
     </div>
   </div>
-  {% render "arc_fit" %}
 {% endtemplate %}
 
 {% assign feature = info.live.first | default: info.next.first %}
 <div class="layout layout--col layout--top gap--none">
   {% render "arc_header", wordmark: arc_wordmark, info: info %}
-  <main class="grid grid--cols-12 portrait:flex portrait:flex--col portrait:flex--top lg:portrait:grid lg:portrait:grid--cols-12 gap--medium portrait:gap--medium lg:portrait:gap--medium w--full grow basis--0 h--min-0 pt--2 pb--2 portrait:pb--0 lg:portrait:pb--2">
-    <div class="col--span-5 lg:portrait:col--span-4 w--full h--full portrait:h--56 lg:portrait:h--full no-shrink">
+  <main class="grid grid--cols-12 portrait:flex portrait:flex--col portrait:flex--top lg:portrait:grid lg:portrait:grid--cols-12 gap--medium portrait:gap--medium lg:portrait:gap--medium w--full grow basis--0 h--min-0 pt--2">
+    <div class="col--span-5 lg:portrait:col--span-4 w--full h--full portrait:h--56 lg:portrait:h--full pb--2 portrait:pb--0 lg:portrait:pb--2 no-shrink">
       {% render "arc_feature", entry: feature, info: info, sprites: arc_icons %}
     </div>
     <section class="col--span-7 lg:portrait:col--span-8 w--full h--full h--min-0 portrait:h--auto portrait:grow portrait:basis--0 lg:portrait:h--full">

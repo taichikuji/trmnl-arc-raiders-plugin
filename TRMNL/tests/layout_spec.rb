@@ -95,10 +95,9 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(small_text).to be_empty
           expect(screen).to have_no_css('footer')
           if view == 'full'
-            bottom_reference = device == devices.fetch('og-portrait') ? box : screen.box('[data-feature]')
             expect(screen).to have_css('.qr-code', count: 1)
             qr_bottom = screen.evaluate('[...document.querySelectorAll(".qr-code")].find(el => el.getClientRects().length).getBoundingClientRect().bottom')
-            expect(qr_bottom).to be <= bottom_reference.bottom + 0.5
+            expect(qr_bottom).to be_within(0.5).of(box.bottom)
           else
             expect(screen).to have_no_css('[data-feature]')
             expect(screen).to have_no_css('.qr-code')
@@ -139,26 +138,15 @@ RSpec.describe 'ARC Raiders layouts' do
           end
           omitted_active = b['live'].size - expected.count { |entry| entry['active'] }
           omitted_next = b['next'].size - expected.count { |entry| !entry['active'] }
-          omitted_labels = []
-          omitted_labels << "#{omitted_active} active" if omitted_active.positive?
-          omitted_labels << "#{omitted_next} upcoming" if omitted_next.positive?
-          labels = screen.all('[data-omitted]').map(&:text).reject(&:empty?)
-          expect(labels).to eq(omitted_labels.empty? ? [] : ["+#{omitted_labels.join(' · ')}"])
+          labels = screen.all('[data-overflow-label="true"]')
+          expect(labels.sum { |label| label.text[/\d+/].to_i }).to eq(omitted_active + omitted_next)
+          expect(labels.empty?).to eq((omitted_active + omitted_next).zero?)
           expect(screen.text.downcase).to include(b['status'].downcase) unless b['status'] == 'Schedule ready'
           fit = screen.evaluate(<<~JS)
-            [...document.querySelectorAll('[data-arc-list]')].filter(list => list.getClientRects().length).every(list => {
-              const bottom = list.getBoundingClientRect().bottom;
-              const children = [...list.children];
-              const visible = children.filter(row => row.getClientRects().length);
-              const hidden = children.find(row => !row.getClientRects().length);
-              const end = visible.at(-1)?.getBoundingClientRect().bottom ?? list.getBoundingClientRect().top;
-              if (end > bottom + 0.2) return false;
-              if (!hidden) return true;
-              const measured = hidden.hasAttribute('data-arc-heading') ? [hidden, hidden.nextElementSibling] : [hidden];
-              measured.forEach(row => row.classList.remove('hidden'));
-              const fits = measured.at(-1).getBoundingClientRect().bottom <= bottom + 0.1;
-              measured.forEach(row => row.classList.add('hidden'));
-              return !fits;
+            [...document.querySelectorAll('[data-overflow="true"]')].every(list => {
+              const bottom = list.parentElement.getBoundingClientRect().bottom;
+              return [...list.children].filter(row => row.getClientRects().length)
+                .every(row => row.getBoundingClientRect().bottom <= bottom + 0.5);
             })
           JS
           expect(fit).to be(true)

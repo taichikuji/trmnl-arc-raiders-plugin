@@ -90,55 +90,16 @@
   </div>
 {% endtemplate %}
 
-{% template arc_fit %}
-<script>
-  (() => {
-    const schedule = document.currentScript.previousElementSibling;
-    const lists = [...schedule.querySelectorAll('[data-arc-list]')];
-    const count = schedule.querySelector('[data-omitted]');
-    const footer = count.closest('[data-arc-counter]');
-    const fit = () => {
-      if (!schedule.clientHeight) return;
-      lists.forEach(list => Array.from(list.children).forEach(row => row.classList.remove('hidden')));
-      footer?.classList.remove('hidden');
-      if (footer && lists.every(list => list.lastElementChild.getBoundingClientRect().bottom
-          <= list.getBoundingClientRect().bottom + footer.offsetHeight + 0.1)) {
-        footer.classList.add('hidden');
-        count.textContent = '';
-        return;
-      }
-
-      const hidden = { true: 0, false: 0 };
-      for (const list of lists) {
-        const rows = [...list.children];
-        const bottom = list.getBoundingClientRect().bottom;
-        const cutoff = rows.findIndex((row, i) => {
-          // A heading only fits if its first event (or empty message) fits too.
-          const last = row.hasAttribute('data-arc-heading') ? rows[i + 1] : row;
-          return last.getBoundingClientRect().bottom > bottom + 0.1;
-        });
-        if (cutoff < 0) continue;
-        for (const row of rows.slice(cutoff)) {
-          row.classList.add('hidden');
-          if (row.dataset.entry) hidden[row.dataset.active]++;
-        }
-      }
-      const parts = [];
-      if (hidden.true) parts.push(`${hidden.true} active`);
-      if (hidden.false) parts.push(`${hidden.false} upcoming`);
-      const label = parts.length ? `+${parts.join(' · ')}` : '';
-      if (count.textContent !== label) count.textContent = label;
-    };
-    new ResizeObserver(fit).observe(schedule);
-    document.fonts.ready.then(fit);
-  })();
-</script>
+{% template arc_overflow_start %}
+<div class="flex flex--col flex--top gap--none w--full grow h--min-0">
+ <div class="flex flex--col flex--top gap--none w--full" data-overflow="true" data-overflow-counter="true">
 {% endtemplate %}
-
-{% template arc_count %}
-  <span class="label label--base lg:label--large no-shrink" data-omitted></span>
+{% template arc_overflow_end %}</div></div>{% endtemplate %}
+{% template arc_overflow_row %}
+ <div class="item flex flex--col flex--top p--0 gap--none w--full no-shrink">
+  {% render "arc_entry", entry: entry, sprites: sprites, tight: tight %}
+ </div>
 {% endtemplate %}
-
 {% template arc_compact %}
   <div class="layout layout--col layout--top gap--none portrait:pb--1">
     {% render "arc_header", wordmark: wordmark, info: info, compact: true %}
@@ -155,20 +116,15 @@
       {% if info.stale %}<span class="label label--base lg:label--large text--bold">STALE SOURCE</span>{% endif %}
       <span class="label label--base lg:label--large">{{ info.live.size }} ACTIVE · {{ info.next.size }} NEXT</span>
     </div>
-    <div class="flex flex--col flex--top gap--none w--full grow h--min-0" data-arc-list>
+    {% render "arc_overflow_start" %}
       {% for entry in entries %}
-        {% render "arc_entry", entry: entry, sprites: sprites, tight: true %}
+        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true %}
       {% else %}
         <span class="label label--base lg:label--large py--2 no-shrink">{{ info.status | escape }}</span>
       {% endfor %}
-    </div>
-    {% if entries.size > 0 %}
-      <div class="flex flex--row flex--left w--full no-shrink h--4 lg:h--6" data-arc-counter>{% render "arc_count" %}</div>
-    {% else %}
-      <span data-omitted hidden></span>
-    {% endif %}
+{% render "arc_overflow_end" %}
   </div>
-  {% render "arc_fit" %}
+
 {% endtemplate %}
 
 {% template arc_schedule_column %}
@@ -177,12 +133,12 @@
       <span class="label label--base lg:label--large text--bold">{{ heading | upcase }}</span>
       <span class="label label--base lg:label--large">{{ entries.size }} TOTAL</span>
     </div>
-    <div class="flex flex--col flex--top gap--none w--full grow h--min-0" data-arc-list>
+    {% render "arc_overflow_start" %}
       {% for entry in entries %}
-        {% render "arc_entry", entry: entry, sprites: sprites, tight: true %}
+        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true %}
       {% else %}
         <span class="label label--base lg:label--large py--2 w--full no-shrink">No {{ heading | downcase }} conditions</span>
       {% endfor %}
-    </div>
+{% render "arc_overflow_end" %}
   </section>
 {% endtemplate %}

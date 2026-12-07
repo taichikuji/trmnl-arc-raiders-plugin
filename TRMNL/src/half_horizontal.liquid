@@ -6,13 +6,10 @@
         {% render "arc_schedule_column", entries: info.live, heading: 'Active', sprites: sprites %}
         {% render "arc_schedule_column", entries: info.next, heading: 'Upcoming', sprites: sprites %}
       </div>
-      <div class="flex flex--row flex--left w--full no-shrink h--4 lg:h--6" data-arc-counter>{% render "arc_count" %}</div>
     {% else %}
       <span class="label label--base lg:label--large py--2">{{ info.status | escape }}</span>
-      <span data-omitted hidden></span>
     {% endif %}
   </div>
-  {% render "arc_fit" %}
 {% endtemplate %}
 
 <div class="layout layout--col layout--top gap--none portrait:pb--1">
