@@ -34,14 +34,14 @@
 {% endtemplate %}
 
 {% template arc_header %}
-  <header class="flex flex--row flex--between flex--center-y gap--small w--full pb--2 border--h-black">
+  <header class="flex flex--row flex--between flex--center-y gap--small w--full pb--2 border--h-black no-shrink">
     <img class="image image--adaptive no-shrink h--[18px] lg:h--6 w--40 {% if compact %}portrait:w--[72px]{% else %}portrait:w--24{% endif %} lg:w--52 lg:portrait:w--40" alt="ARC Raiders" src="data:image/svg+xml;base64,{{ wordmark }}">
     <span class="label label--base lg:label--large">{{ info.region | replace: '-', ' ' | upcase | escape }}</span>
   </header>
 {% endtemplate %}
 
 {% template arc_feature %}
-  <section class="inverse rounded flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
+  <section class="inverse rounded--base flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
     <div class="flex flex--row flex--between w--full">
       <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
       {% if info.source_updated %}
