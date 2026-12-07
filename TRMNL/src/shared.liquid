@@ -43,30 +43,30 @@
 {% template arc_feature %}
   <section class="inverse rounded--base flex flex--col flex--top gap--none w--full h--full p--4 lg:p--6" data-feature="true"{% if entry %} data-entry="true" data-active="{{ entry.active }}"{% endif %}>
     <div class="flex flex--row flex--between w--full">
-      <span class="label label--base lg:label--large text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
+      <span class="label label--base lg:label--large lg:portrait:label--base text--bold">{% if info.stale %}STALE SOURCE{% elsif entry.active %}ACTIVE{% elsif entry %}UPCOMING{% else %}STANDBY{% endif %}</span>
       {% if info.source_updated %}
-        <span class="label label--base lg:label--large flex flex--row flex--center gap--small no-shrink portrait:hidden" data-source-updated="true" aria-label="Source updated {{ info.source_updated | escape }}">
+        <span class="label label--base lg:label--large lg:portrait:label--base flex flex--row flex--center gap--small no-shrink portrait:hidden{% unless info.stale %} lg:portrait:flex{% endunless %}" data-source-updated="true" aria-label="Source updated {{ info.source_updated | escape }}">
           <svg class="w--4 h--4 lg:w--5 lg:h--5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5v4h-4M13.35 6.5a5.5 5.5 0 1 0 .11 2.5"/></svg>
           {{ info.source_updated | escape }}
         </span>
       {% else %}
-        <span class="label label--base lg:label--large portrait:hidden">TOPSIDE</span>
+        <span class="label label--base lg:label--large lg:portrait:label--base portrait:hidden lg:portrait:inline">TOPSIDE</span>
       {% endif %}
     </div>
     <div class="flex flex--col flex--center w--full grow gap--small">
-      {% render "arc_icon", entry: entry, sprites: sprites, size: 'w--32 h--32 portrait:w--16 portrait:h--16 lg:w--48 lg:h--48 lg:portrait:w--40 lg:portrait:h--40' %}
+      {% render "arc_icon", entry: entry, sprites: sprites, size: 'w--32 h--32 portrait:w--16 portrait:h--16 lg:w--48 lg:h--48 lg:portrait:w--48 lg:portrait:h--48' %}
       <div class="flex flex--col gap--none w--min-0 flex--center w--full">
-        <span class="title title--large lg:title--xlarge lg:portrait:title--base text--center w--full" data-clamp="{% if entry %}2{% else %}3{% endif %}" data-condition-name="true">{% if entry %}{{ entry.name | upcase | escape }}{% else %}{{ info.status | upcase | escape }}{% endif %}</span>
+        <span class="title title--large lg:title--xlarge {% if entry.name.size > 18 %}lg:portrait:title--small{% elsif entry.name.size > 12 %}lg:portrait:title--base{% else %}lg:portrait:title--large{% endif %} text--center w--full" data-clamp="{% if entry %}2{% else %}3{% endif %}" data-condition-name="true">{% if entry %}{{ entry.name | upcase | escape }}{% else %}{{ info.status | upcase | escape }}{% endif %}</span>
         {% if entry %}<span class="title title--base lg:title--large portrait:title--small lg:portrait:title--base" data-clamp="1" data-clamp-lg-portrait="1">{{ entry.map | upcase | escape }}</span>{% endif %}
       </div>
     </div>
     {% if entry %}
-      <div class="flex flex--row flex--between flex--bottom w--full pt--2 gap--small portrait:flex--col portrait:flex--left portrait:gap--none">
+      <div class="flex flex--row flex--between flex--bottom w--full pt--2 gap--small portrait:flex--col portrait:flex--left portrait:gap--none lg:portrait:flex--row lg:portrait:flex--between lg:portrait:gap--small">
         {% comment %}Value fitting measures its parent, which must exclude the scheduled time.{% endcomment %}
-        <div class="stretch-x w--min-0 portrait:w--full">
+        <div class="stretch-x w--min-0 portrait:w--full lg:portrait:w--auto">
           <span class="value value--base lg:value--large" data-fit-value="true">{{ entry.until_label | remove: ' left' | remove: 'In ' | upcase }}</span>
         </div>
-        <span class="title title--base lg:title--large text--right portrait:text--left no-shrink">{% if entry.active %}ENDS{% else %}STARTS{% endif %}<br class="portrait:hidden"> {{ entry.time | upcase | escape }}</span>
+        <span class="title title--base lg:title--large lg:portrait:title--base text--right portrait:text--left lg:portrait:text--right lg:portrait:w--max-[88px] no-shrink">{% if entry.active %}ENDS{% else %}STARTS{% endif %}<br class="portrait:hidden lg:portrait:inline"> {{ entry.time | upcase | escape }}</span>
       </div>
     {% endif %}
   </section>
