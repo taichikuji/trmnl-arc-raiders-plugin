@@ -10,7 +10,7 @@ Choose your matchmaking region in the plugin settings. Times use your TRMNL acco
 
 ## Previews
 
-Sample schedule, not live conditions.
+Sample schedule on TRMNL OG BWRY, not live conditions. Active accents are white on grayscale devices.
 
 ![Full layout](media/preview_full.webp)
 
@@ -27,7 +27,7 @@ node --test TRMNL/tests/transform.test.cjs
 ./scripts/preview
 ```
 
-The preview command uses `trmnl/trmnlp:v0.32.3` to render fixed sample data on OG and X in both orientations, plus a 2-bit OG landscape sample. It also checks the dark groups and their rounded edges on OG, OG BWRY and Inky 6-ink. On screens with yellow ink, only active icons and timers use the yellow accent. On grayscale OG they remain white; grayscale X is unchanged. Stale schedules stay neutral. Checks cover empty and stale schedules, long names, overnight events and daylight-saving changes. They also enforce minimum rendered text sizes of 16px on OG and 21 CSS px on X.
+The preview command uses `trmnl/trmnlp:v0.32.3` to render fixed sample data on OG and X in both orientations, plus a 2-bit OG landscape sample. It also checks the dark groups and their rounded edges on OG, OG BWRY, X in both orientations and Inky 6-ink. On screens with yellow ink, only active icons and timers use the yellow accent. On grayscale OG and X they remain white. Stale schedules stay neutral. Checks cover empty and stale schedules, long names, overnight events and daylight-saving changes. They also enforce minimum rendered text sizes of 16px on OG and 21 CSS px on X.
 
 Cropped screenshots are written to `TRMNL/_build/previews/`; open `TRMNL/_build/report/index.html` for the browser test report. For a before/after comparison, run the same command on the base commit and the proposed change, then compare PNGs with the same scenario, device and layout. Use identical fixture data and Framework version on both sides. TRMNLP 0.32.3 exports grayscale PNGs; the color assertions check the browser's computed ink before export. Use TRMNL's device preview for a color screenshot.
 

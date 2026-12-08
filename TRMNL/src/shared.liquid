@@ -2,14 +2,15 @@
 
 {% if info.stale == false %}
 <style>
-  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
+  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--v2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
     .arc-condition-row {
       background-color: var(--black);
       box-shadow: inset 0 -1px var(--gray-50);
-      padding-inline: 8px 6px;
+      /* Preserve the text width in narrow X portrait layouts. */
+      &:not(.screen--v2 *) { padding-inline: 8px 6px; }
     }
   /* Round the visible ends of each group after the overflow engine hides rows. */
-  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
+  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--v2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
     [data-overflow] > :is(
       :nth-child(1 of .item:not([data-hidden-by-overflow="true"]):has(> [data-active="true"])),
       :nth-child(1 of .item:not([data-hidden-by-overflow="true"]):has(> [data-active="false"]))
@@ -17,7 +18,7 @@
       border-start-start-radius: 5px;
       border-start-end-radius: 5px;
     }
-  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
+  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--v2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
     [data-overflow] > :is(
       :nth-last-child(1 of .item:not([data-hidden-by-overflow="true"]):has(> [data-active="true"])),
       :nth-last-child(1 of .item:not([data-hidden-by-overflow="true"]):has(> [data-active="false"]))
@@ -25,7 +26,7 @@
       border-end-start-radius: 5px;
       border-end-end-radius: 5px;
     }
-  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
+  :is(.screen--og_png, .screen--og, .screen--ogv2, .screen--v2, .screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
     .arc-condition-row :is(.title, .label, .arc-condition-icon) { color: var(--white); }
   :is(.screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
     [data-active="true"] :is(.arc-condition-icon, .arc-condition-time) { color: var(--bg-yellow-color); }

@@ -125,7 +125,7 @@ RSpec.describe 'ARC Raiders layouts' do
           expected_icons = icons.map { |icon| color && scenario != 'stale' && icon.fetch('active') }
           expect(icons.map { |icon| icon.fetch('yellow') }).to eq(expected_icons)
 
-          dark_rows = (color || name.start_with?('og')) && scenario != 'stale'
+          dark_rows = (color || name.start_with?('og', 'x')) && scenario != 'stale'
           row_groups = screen.evaluate(<<~JS)
             [...document.querySelectorAll('[data-overflow]')].flatMap(list =>
               ['true', 'false'].map(active => [...list.querySelectorAll('.arc-condition-row')]
