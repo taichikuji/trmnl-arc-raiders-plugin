@@ -33,6 +33,7 @@
       {% endfor %}
     {% render "arc_overflow_end" %}
     <div class="flex flex--row flex--right flex--center-y gap--small w--full pt--1 lg:portrait:pt--0 no-shrink">
+      <span class="label label--base lg:label--large text--bold no-shrink">Full schedule</span>
       <div class="flex no-shrink w--[56px] lg:w--[74px]" role="img" aria-label="QR code for the official ARC Raiders map conditions schedule">
         {{ "https://arcraiders.com/map-conditions" | qr_code: 3, 'm' }}
       </div>
