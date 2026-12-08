@@ -49,6 +49,8 @@ RSpec.describe 'ARC Raiders layouts' do
   views = %w[full half_horizontal half_vertical quadrant]
   devices = {
     'og' => { model: 'og_png', width: 800, height: 480, bit_depth: 1, screen_classes: 'screen screen--og_png screen--md screen--1bit' },
+    'og-bwry' => { model: 'og_bwry', width: 800, height: 480, bit_depth: 4, screen_classes: 'screen screen--og screen--md screen--color-4bwry' },
+    'inky-6a' => { model: 'inky_impression_7_3', width: 800, height: 480, bit_depth: 4, screen_classes: 'screen screen--inky_impression_7_3 screen--md screen--color-6a' },
     'x' => { model: 'v2', width: 1872, height: 1404, bit_depth: 4, screen_classes: 'screen screen--v2 screen--lg screen--4bit' },
     'x-portrait' => { model: 'v2', width: 1404, height: 1872, bit_depth: 4, screen_classes: 'screen screen--v2 screen--lg screen--4bit screen--portrait' },
     'og-portrait' => { model: 'og_plus', width: 480, height: 800, bit_depth: 2, screen_classes: 'screen screen--ogv2 screen--md screen--2bit screen--portrait' },
@@ -63,6 +65,8 @@ RSpec.describe 'ARC Raiders layouts' do
       preview = name.end_with?('-preview')
       next if preview && !%w[ordinary crowded stale].include?(scenario)
       next if name == 'og-2bit' && !%w[ordinary five-active].include?(scenario)
+      color = %w[og-bwry inky-6a].include?(name)
+      next if color && !%w[ordinary crowded future-only stale empty].include?(scenario)
 
       views.each do |view|
         it "renders #{scenario} #{name} #{view}" do
@@ -95,6 +99,8 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(small_text).to be_empty
           expect(screen).to have_no_css('footer')
           if view == 'full'
+            expect(screen).to have_css('header.border--h-black', count: 1)
+            expect(screen).to have_no_css('main .border--h-black')
             expect(screen).to have_css('.qr-code', count: 1)
             qr_bottom = screen.evaluate('[...document.querySelectorAll(".qr-code")].find(el => el.getClientRects().length).getBoundingClientRect().bottom')
             expect(qr_bottom).to be_within(0.5).of(box.bottom)
@@ -104,6 +110,40 @@ RSpec.describe 'ARC Raiders layouts' do
           end
           expect(screen.text.upcase.gsub(/\s+/, '')).to include('ENDS02:00CET') if scenario == 'dst-fallback'
           expect(screen).to have_text('STALE SOURCE') if scenario == 'stale'
+
+          # Only icons for fresh, active conditions may use the yellow accent.
+          icons = screen.evaluate(<<~JS)
+            [...document.querySelectorAll('.arc-condition-icon')]
+              .filter(icon => icon.getClientRects().length)
+              .map(icon => {
+                const [r, g, b] = getComputedStyle(icon).color.match(/\\d+/g).map(Number);
+                return { active: icon.closest('[data-active]')?.dataset.active === 'true',
+                         yellow: Math.min(r, g) > b * 1.5 };
+              })
+          JS
+          expect(icons).not_to be_empty if color && scenario == 'ordinary'
+          expected_icons = icons.map { |icon| color && scenario != 'stale' && icon.fetch('active') }
+          expect(icons.map { |icon| icon.fetch('yellow') }).to eq(expected_icons)
+
+          dark_rows = (color || name.start_with?('og')) && scenario != 'stale'
+          row_groups = screen.evaluate(<<~JS)
+            [...document.querySelectorAll('[data-overflow]')].flatMap(list =>
+              ['true', 'false'].map(active => [...list.querySelectorAll('.arc-condition-row')]
+                .filter(row => row.getClientRects().length && row.dataset.active === active)
+                .map(row => {
+                  const style = getComputedStyle(row);
+                  return { dark: style.backgroundColor === 'rgb(0, 0, 0)',
+                           first: style.borderTopLeftRadius,
+                           last: style.borderBottomLeftRadius };
+                })))
+          JS
+          row_groups.each do |group|
+            group.each_with_index do |row, index|
+              expect(row.fetch('dark')).to eq(dark_rows)
+              expect(row.fetch('first')).to eq(dark_rows && index.zero? ? '5px' : '0px')
+              expect(row.fetch('last')).to eq(dark_rows && index == group.length - 1 ? '5px' : '0px')
+            end
+          end
 
           b = screen.result.data.fetch('briefing')
           if preview
