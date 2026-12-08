@@ -30,6 +30,10 @@ The local preview polls MetaForge using the region and time zone in [TRMNL/.trmn
 
 Schedule data comes from [MetaForge](https://metaforge.app/arc-raiders). The logo and event symbols come from the [official Map Conditions page](https://arcraiders.com/map-conditions).
 
+## Refresh official icons
+
+In GitHub, run [Sync official ARC Raiders icons](../../actions/workflows/sync-icons.yml) from `main`. It reads the SVGs in Embark's condition navigation, adds or updates the embedded symbols, and keeps any existing icons not listed there. If the sprite changes, the same run commits it and publishes to TRMNL. No changes means no commit or publish. If extraction fails, the existing sprite stays untouched; if only publishing fails after a commit, rerun the failed job or use **Publish to TRMNL**.
+
 ## Trademark and artwork notice
 
 ARC Raiders is a trademark of Embark Studios. This project is unofficial and is not affiliated with Embark Studios or MetaForge.
