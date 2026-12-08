@@ -5,12 +5,6 @@
   .arc-condition-row {
     background-color: var(--black);
     box-shadow: inset 0 -1px var(--gray-50);
-    padding-inline: 8px 6px;
-    /* Keep room for long names in compact portrait rows. */
-    .screen--lg.screen--portrait .view:not(.view--full) & {
-      padding-inline: 4px 3px;
-      > .arc-condition-icon { width: 32px; height: 32px; }
-    }
   }
   /* Round the visible ends of each group after the overflow engine hides rows. */
   [data-overflow] > :is(
@@ -109,9 +103,10 @@
 {% endtemplate %}
 
 {% template arc_entry %}
-  <div class="arc-condition-row flex flex--row flex--left gap--small w--full no-shrink border--h-50 {% if tight %}h--[42px] lg:h--[62px] portrait:h--[72px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
+  <div class="arc-condition-row flex flex--row flex--left gap--small w--full no-shrink border--h-50{% if stale == false %} pl--2 pr--1.5{% if tight %} lg:portrait:pl--1 lg:portrait:pr--1{% endif %}{% endif %} {% if tight %}h--[42px] lg:h--[62px] portrait:h--[72px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
     {% assign icon_size = 'w--7 h--7 lg:w--10 lg:h--10' %}
     {% if tight %}{% assign icon_size = icon_size | append: ' portrait:hidden lg:portrait:block' %}{% endif %}
+    {% if tight and stale == false %}{% assign icon_size = icon_size | append: ' lg:portrait:w--8 lg:portrait:h--8' %}{% endif %}
     {% render "arc_icon", entry: entry, sprites: sprites, size: icon_size %}
     <div class="flex flex--col flex--left gap--none stretch-x w--min-0">
       <div class="flex flex--row flex--between gap--small w--full">
@@ -133,7 +128,7 @@
 {% template arc_overflow_end %}</div></div>{% endtemplate %}
 {% template arc_overflow_row %}
  <div class="item flex flex--col flex--top p--0 gap--none w--full no-shrink">
-  {% render "arc_entry", entry: entry, sprites: sprites, tight: tight %}
+  {% render "arc_entry", entry: entry, sprites: sprites, tight: tight, stale: stale %}
  </div>
 {% endtemplate %}
 {% template arc_compact %}
@@ -154,7 +149,7 @@
     </div>
     {% render "arc_overflow_start" %}
       {% for entry in entries %}
-        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true %}
+        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true, stale: info.stale %}
       {% else %}
         <span class="label label--base lg:label--large py--2 no-shrink">{{ info.status | escape }}</span>
       {% endfor %}
@@ -171,7 +166,7 @@
     </div>
     {% render "arc_overflow_start" %}
       {% for entry in entries %}
-        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true %}
+        {% render "arc_overflow_row", entry: entry, sprites: sprites, tight: true, stale: stale %}
       {% else %}
         <span class="label label--base lg:label--large py--2 w--full no-shrink">No {{ heading | downcase }} conditions</span>
       {% endfor %}

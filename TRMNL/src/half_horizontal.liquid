@@ -3,8 +3,8 @@
     {% if info.stale %}<span class="label label--base lg:label--large text--bold w--full no-shrink">STALE SOURCE</span>{% endif %}
     {% if info.live.size > 0 or info.next.size > 0 %}
       <div class="grid grid--cols-2 gap--medium w--full grow h--min-0">
-        {% render "arc_schedule_column", entries: info.live, heading: 'Active', sprites: sprites %}
-        {% render "arc_schedule_column", entries: info.next, heading: 'Upcoming', sprites: sprites %}
+        {% render "arc_schedule_column", entries: info.live, heading: 'Active', sprites: sprites, stale: info.stale %}
+        {% render "arc_schedule_column", entries: info.next, heading: 'Upcoming', sprites: sprites, stale: info.stale %}
       </div>
     {% else %}
       <span class="label label--base lg:label--large py--2">{{ info.status | escape }}</span>

@@ -10,7 +10,7 @@
         <span class="label label--base lg:label--large text--bold">{% if feature.active %}ALSO ACTIVE{% else %}ACTIVE NOW{% endif %}</span>
         <span class="label label--base lg:label--large">{{ info.live.size }} TOTAL</span>
       </div>
-      {% for entry in others %}{% render "arc_overflow_row", entry: entry, sprites: sprites %}{% endfor %}
+      {% for entry in others %}{% render "arc_overflow_row", entry: entry, sprites: sprites, stale: info.stale %}{% endfor %}
       {% if others.size == 0 %}<span class="label label--base lg:label--large py--2 no-shrink">{% if feature.active %}No other active conditions{% else %}No conditions active{% endif %}</span>{% endif %}
       {% for entry in upcoming %}
         {% if forloop.first %}
@@ -19,10 +19,10 @@
               <span class="label label--base lg:label--large text--bold">COMING UP</span>
               <span class="label label--base lg:label--large">NEXT PER CONDITION</span>
             </div>
-            {% render "arc_entry", entry: entry, sprites: sprites %}
+            {% render "arc_entry", entry: entry, sprites: sprites, stale: info.stale %}
           </div>
         {% else %}
-          {% render "arc_overflow_row", entry: entry, sprites: sprites %}
+          {% render "arc_overflow_row", entry: entry, sprites: sprites, stale: info.stale %}
         {% endif %}
       {% else %}
         <div class="label flex flex--row flex--between w--full pt--2 pb--1 no-shrink">
