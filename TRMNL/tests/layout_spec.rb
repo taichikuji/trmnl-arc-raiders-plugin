@@ -49,6 +49,7 @@ RSpec.describe 'ARC Raiders layouts' do
   views = %w[full half_horizontal half_vertical quadrant]
   devices = {
     'og' => { model: 'og_png', width: 800, height: 480, bit_depth: 1, screen_classes: 'screen screen--og_png screen--md screen--1bit' },
+    'openframe' => { model: 'openframe', width: 800, height: 480, bit_depth: 1, screen_classes: 'screen screen--openframe screen--md screen--1bit' },
     'og-bwry' => { model: 'og_bwry', width: 800, height: 480, bit_depth: 4, screen_classes: 'screen screen--og screen--md screen--color-4bwry' },
     'inky-6a' => { model: 'inky_impression_7_3', width: 800, height: 480, bit_depth: 4, screen_classes: 'screen screen--inky_impression_7_3 screen--md screen--color-6a' },
     'x' => { model: 'v2', width: 1872, height: 1404, bit_depth: 4, screen_classes: 'screen screen--v2 screen--lg screen--4bit' },
@@ -64,6 +65,7 @@ RSpec.describe 'ARC Raiders layouts' do
     devices.each do |name, device|
       preview = name.end_with?('-preview')
       next if preview && !%w[ordinary crowded stale].include?(scenario)
+      next if name == 'openframe' && !%w[ordinary crowded stale].include?(scenario)
       next if name == 'og-2bit' && !%w[ordinary five-active].include?(scenario)
       color = %w[og-bwry inky-6a].include?(name)
       next if color && !%w[ordinary crowded future-only stale empty].include?(scenario)
@@ -125,7 +127,7 @@ RSpec.describe 'ARC Raiders layouts' do
           expected_icons = icons.map { |icon| color && scenario != 'stale' && icon.fetch('active') }
           expect(icons.map { |icon| icon.fetch('yellow') }).to eq(expected_icons)
 
-          dark_rows = (color || name.start_with?('og', 'x')) && scenario != 'stale'
+          dark_rows = scenario != 'stale'
           row_groups = screen.evaluate(<<~JS)
             [...document.querySelectorAll('[data-overflow]')].flatMap(list =>
               ['true', 'false'].map(active => [...list.querySelectorAll('.arc-condition-row')]
