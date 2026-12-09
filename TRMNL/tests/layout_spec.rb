@@ -174,6 +174,15 @@ RSpec.describe 'ARC Raiders layouts' do
           expect(rows.map { it['data-active'] }).to eq(expected.map { it['active'].to_s })
           rows.zip(expected).each do |row, entry|
             expect(row.text).to include("#{entry['active'] ? 'Ends' : 'Starts'} #{entry['time']}") unless view == 'full'
+            if view == 'full' && entry['active']
+              if row['data-feature'] == 'true'
+                expect(row.find('[data-fit-value]').text).to eq(entry['time'].upcase)
+                expect(row.text).to include(entry['until_label'].upcase)
+              else
+                expect(row.text).to include(entry['when'], entry['until_label'])
+                expect(row.text.index(entry['when'])).to be < row.text.index(entry['until_label']) if entry['when'].size == 11
+              end
+            end
             next if entry['name'].start_with?('An unfamiliar')
 
             expect(row.find('[data-condition-name]').text.downcase).to eq(entry['name'].downcase)

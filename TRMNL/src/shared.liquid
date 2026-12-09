@@ -23,7 +23,7 @@
   }
   .arc-condition-row :is(.title, .label, .arc-condition-icon) { color: var(--white); }
   :is(.screen--color-3bwy, .screen--color-4bwry, .screen--color-6a, .screen--color-7a, .screen--color-full)
-    [data-active="true"] :is(.arc-condition-icon, .arc-condition-time) { color: var(--bg-yellow-color); }
+    [data-active="true"] .arc-condition-icon { color: var(--bg-yellow-color); }
 </style>
 {% endif %}
 
@@ -91,18 +91,31 @@
       </div>
     </div>
     {% if entry %}
-      <div class="flex flex--row flex--between flex--bottom w--full pt--2 gap--small portrait:flex--col portrait:flex--left portrait:gap--none lg:portrait:flex--row lg:portrait:flex--between lg:portrait:gap--small">
-        {% comment %}Value fitting measures its parent, which must exclude the scheduled time.{% endcomment %}
-        <div class="stretch-x w--min-0 portrait:w--full lg:portrait:w--auto">
-          <span class="value value--base lg:value--large" data-fit-value="true">{{ entry.until_label | remove: ' left' | remove: 'In ' | upcase }}</span>
+      {% if entry.active %}
+        <div class="flex flex--row flex--between flex--bottom w--full pt--2 gap--small portrait:flex--col portrait:flex--left lg:portrait:flex--row lg:portrait:flex--between">
+          <div class="flex flex--col flex--left gap--none stretch-x w--min-0">
+            <span class="label label--base lg:label--large">ENDS</span>
+            <span class="value value--base lg:value--large" data-fit-value="true">{{ entry.time | upcase | escape }}</span>
+          </div>
+          <span class="label label--base lg:label--large no-shrink">{{ entry.until_label | upcase | escape }}</span>
         </div>
-        <span class="title title--base lg:title--large lg:portrait:title--base text--right portrait:text--left lg:portrait:text--right lg:portrait:w--max-[88px] no-shrink">{% if entry.active %}ENDS{% else %}STARTS{% endif %}<br class="portrait:hidden lg:portrait:inline"> {{ entry.time | upcase | escape }}</span>
-      </div>
+      {% else %}
+        <div class="flex flex--row flex--between flex--bottom w--full pt--2 gap--small portrait:flex--col portrait:flex--left portrait:gap--none lg:portrait:flex--row lg:portrait:flex--between lg:portrait:gap--small">
+          {% comment %}Value fitting measures its parent, which must exclude the scheduled time.{% endcomment %}
+          <div class="stretch-x w--min-0 portrait:w--full lg:portrait:w--auto">
+            <span class="value value--base lg:value--large" data-fit-value="true">{{ entry.until_label | remove: 'In ' | upcase }}</span>
+          </div>
+          <span class="title title--base lg:title--large lg:portrait:title--base text--right portrait:text--left lg:portrait:text--right lg:portrait:w--max-[88px] no-shrink">STARTS<br class="portrait:hidden lg:portrait:inline"> {{ entry.time | upcase | escape }}</span>
+        </div>
+      {% endif %}
     {% endif %}
   </section>
 {% endtemplate %}
 
 {% template arc_entry %}
+  {% comment %}Keep dated and time-zone ranges beside the shorter map line.{% endcomment %}
+  {% assign show_range_first = false %}
+  {% if entry.active and entry.when.size == 11 %}{% assign show_range_first = true %}{% endif %}
   <div class="arc-condition-row flex flex--row flex--left gap--small w--full no-shrink border--h-50{% if stale == false %} pl--2 pr--1.5{% if tight %} lg:portrait:pl--1 lg:portrait:pr--1{% endif %}{% endif %} {% if tight %}h--[42px] lg:h--[62px] portrait:h--[72px] lg:portrait:h--[62px]{% else %}h--[48px] lg:h--[68px] portrait:h--[64px] lg:portrait:h--[68px]{% endif %}" data-entry="true" data-active="{{ entry.active }}">
     {% assign icon_size = 'w--7 h--7 lg:w--10 lg:h--10' %}
     {% if tight %}{% assign icon_size = icon_size | append: ' portrait:hidden lg:portrait:block' %}{% endif %}
@@ -111,11 +124,11 @@
     <div class="flex flex--col flex--left gap--none stretch-x w--min-0">
       <div class="flex flex--row flex--between gap--small w--full">
         <span class="title title--base lg:title--large {% if tight %}portrait:title--small lg:portrait:title--large{% endif %} stretch-x w--min-0" data-clamp="1" data-clamp-portrait="2" data-clamp-lg-portrait="1" data-condition-name="true">{{ entry.name | escape }}</span>
-        {% unless tight %}<span class="arc-condition-time label label--base lg:label--large text--bold no-shrink">{{ entry.until_label | escape }}</span>{% endunless %}
+        {% unless tight %}<span class="label label--base lg:label--large text--bold no-shrink">{% if show_range_first %}{{ entry.when | escape }}{% else %}{{ entry.until_label | escape }}{% endif %}</span>{% endunless %}
       </div>
       <div class="flex {% if tight %}flex--row flex--between gap--small portrait:flex--col portrait:flex--left portrait:gap--none lg:portrait:flex--row lg:portrait:flex--between lg:portrait:gap--small{% else %}flex--row flex--between gap--none{% endif %} w--full">
         <span class="label label--base lg:label--large" data-clamp="1">{{ entry.map | escape }}</span>
-        <span class="{% if tight %}arc-condition-time {% endif %}label label--base lg:label--large{% if tight %} no-shrink{% endif %}">{% if tight %}{% if entry.active %}Ends{% else %}Starts{% endif %} {{ entry.time | escape }}{% else %}{{ entry.when | escape }}{% endif %}</span>
+        <span class="label label--base lg:label--large{% if tight %} no-shrink{% endif %}">{% if tight %}{% if entry.active %}Ends{% else %}Starts{% endif %} {{ entry.time | escape }}{% elsif show_range_first %}{{ entry.until_label | escape }}{% else %}{{ entry.when | escape }}{% endif %}</span>
       </div>
     </div>
   </div>
